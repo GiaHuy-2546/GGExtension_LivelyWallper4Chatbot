@@ -1,102 +1,164 @@
 /* ==========================================================================
-   AuraFlow — ChatGPT (chatgpt.com / chat.openai.com) Tailored Theme
-   Overrides surface tokens + preserves crisp text, code, and popovers.
+   AuraFlow — ChatGPT (chatgpt.com / chat.openai.com) Tailored Glass Theme
+   Overrides both modern (--bg-*) & legacy (--main-surface-*) tokens and pairs
+   with the universal DOM glass engine in base.css + content.js.
    ========================================================================== */
 
 html.awt-active.awt-site-chatgpt,
-html.awt-active.awt-site-chatgpt body,
 html.awt-active.awt-site-chatgpt.dark,
-html.awt-active.awt-site-chatgpt.light {
+html.awt-active.awt-site-chatgpt.light,
+html.awt-active.awt-site-chatgpt body,
+html.awt-active.awt-site-chatgpt [data-theme],
+html[data-awt-active="true"][data-awt-site="chatgpt"] {
+  /* Modern ChatGPT surface tokens */
+  --bg-primary: transparent !important;
+  --bg-secondary: var(--awt-surface) !important;
+  --bg-tertiary: var(--awt-surface-strong) !important;
+  --bg-elevated-primary: var(--awt-overlay-bg) !important;
+  --bg-elevated-secondary: transparent !important;
+  --bg-surface-primary: transparent !important;
+  --bg-surface-secondary: var(--awt-surface) !important;
+  --bg-scrim: rgba(0, 0, 0, 0.45) !important;
+
+  /* Legacy ChatGPT surface tokens */
   --main-surface-primary: transparent !important;
   --main-surface-primary-inverse: var(--awt-text-primary) !important;
   --main-surface-secondary: var(--awt-surface) !important;
   --main-surface-tertiary: var(--awt-surface-strong) !important;
-  --sidebar-surface-primary: var(--awt-sidebar) !important;
+  --sidebar-surface-primary: transparent !important;
   --sidebar-surface-secondary: var(--awt-accent-soft) !important;
   --sidebar-surface-tertiary: var(--awt-surface-strong) !important;
   --composer-surface: var(--awt-composer) !important;
+  --composer-bg: var(--awt-composer) !important;
   --message-surface: var(--awt-user-bubble) !important;
+
+  /* Text, Borders & Accent tokens */
   --text-primary: var(--awt-text-primary) !important;
   --text-secondary: var(--awt-text-secondary) !important;
   --border-light: var(--awt-border) !important;
   --border-medium: var(--awt-border-strong) !important;
+  --border-default: var(--awt-border) !important;
   --link: var(--awt-accent) !important;
   --link-hover: var(--awt-accent-2) !important;
   --interactive-bg-accent-default: var(--awt-accent) !important;
 }
 
-/* Transparent main layout wrappers */
+/* Transparent main layout shells + prevent backdrop-filter isolation */
+html.awt-active.awt-site-chatgpt body,
 html.awt-active.awt-site-chatgpt #__next,
 html.awt-active.awt-site-chatgpt main,
-html.awt-active.awt-site-chatgpt .bg-token-main-surface-primary,
-html.awt-active.awt-site-chatgpt [class*="bg-token-main-surface-primary"] {
+html.awt-active.awt-site-chatgpt #thread,
+html.awt-active.awt-site-chatgpt .composer-parent,
+html.awt-active.awt-site-chatgpt #thread-bottom-container,
+html.awt-active.awt-site-chatgpt #thread-bottom,
+html.awt-active.awt-site-chatgpt .content-fade,
+html.awt-active.awt-site-chatgpt .bg-token-main-surface-primary:not([data-awt-role]),
+html.awt-active.awt-site-chatgpt [class*="bg-token-main-surface-primary"]:not([data-awt-role]),
+html.awt-active.awt-site-chatgpt .bg-token-bg-primary:not([data-awt-role]),
+html.awt-active.awt-site-chatgpt [class*="bg-token-bg-primary"]:not([data-awt-role]) {
   background-color: transparent !important;
   background-image: none !important;
 }
 
-/* Glass Sidebar */
-html.awt-active.awt-site-chatgpt nav[aria-label],
-html.awt-active.awt-site-chatgpt aside,
-html.awt-active.awt-site-chatgpt .bg-token-sidebar-surface-primary,
-html.awt-active.awt-site-chatgpt [class*="bg-token-sidebar-surface-primary"] {
-  background-color: var(--awt-sidebar) !important;
-  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
-  border-color: var(--awt-border) !important;
+html.awt-active.awt-site-chatgpt body,
+html.awt-active.awt-site-chatgpt body > div,
+html.awt-active.awt-site-chatgpt #__next,
+html.awt-active.awt-site-chatgpt main,
+html.awt-active.awt-site-chatgpt #thread,
+html.awt-active.awt-site-chatgpt .composer-parent,
+html.awt-active.awt-site-chatgpt [data-testid^="conversation-turn-"],
+html.awt-active.awt-site-chatgpt [data-turn] {
+  isolation: auto !important;
 }
 
-/* Top Header bar */
-html.awt-active.awt-site-chatgpt main header,
+/* Strip opaque fade masks & bottom black backdrop above/around composer & thread */
+html.awt-active.awt-site-chatgpt .content-fade,
+html.awt-active.awt-site-chatgpt #thread-bottom-container,
+html.awt-active.awt-site-chatgpt #thread-bottom,
+html.awt-active.awt-site-chatgpt #thread-bottom-container::before,
+html.awt-active.awt-site-chatgpt #thread-bottom-container::after,
+html.awt-active.awt-site-chatgpt #thread-bottom::before,
+html.awt-active.awt-site-chatgpt #thread-bottom::after,
+html.awt-active.awt-site-chatgpt .content-fade::before,
+html.awt-active.awt-site-chatgpt .content-fade::after,
+html.awt-active.awt-site-chatgpt form[data-type="unified-composer"]::before,
+html.awt-active.awt-site-chatgpt form[data-type="unified-composer"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+/* Sidebar fallback before DOM tagging finishes */
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar,
+html.awt-active.awt-site-chatgpt #stage-popover-sidebar,
+html.awt-active.awt-site-chatgpt [data-testid="sidebar"] {
+  background-color: var(--awt-sidebar) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  border-right: 1px solid var(--awt-border) !important;
+}
+
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar nav,
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar #sidebar-header,
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar [class*="bg-token-bg-elevated"],
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar [class*="bg-token-sidebar-surface-primary"],
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar [class*="bg-token-bg-primary"],
+html.awt-active.awt-site-chatgpt #stage-slideover-sidebar .sticky {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Header & Composer fallbacks */
 html.awt-active.awt-site-chatgpt #page-header {
-  background: var(--awt-surface-soft) !important;
-  backdrop-filter: blur(calc(var(--awt-blur) * 0.75)) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.75)) saturate(135%) !important;
+  background-color: var(--awt-header-bg) !important;
+  background-image: none !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.7)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.7)) saturate(135%) !important;
   border-bottom: 1px solid var(--awt-border) !important;
 }
 
-/* Composer / Prompt Input Box */
 html.awt-active.awt-site-chatgpt #composer-background,
-html.awt-active.awt-site-chatgpt form[data-type="unified-composer"] > div,
+html.awt-active.awt-site-chatgpt [data-composer-surface="true"],
 html.awt-active.awt-site-chatgpt .bg-token-composer-surface {
   background-color: var(--awt-composer) !important;
-  backdrop-filter: blur(var(--awt-blur)) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(150%) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
   border: 1px solid var(--awt-border) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--awt-accent-soft) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24) !important;
 }
 
-html.awt-active.awt-site-chatgpt #composer-background:focus-within,
-html.awt-active.awt-site-chatgpt form[data-type="unified-composer"] > div:focus-within {
-  border-color: var(--awt-accent) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34), 0 0 22px var(--awt-accent-soft) !important;
-}
-
-/* Assistant Messages Card */
-html.awt-active.awt-site-chatgpt [data-message-author-role="assistant"] {
-  background: var(--awt-surface) !important;
+/* Assistant & User message fallbacks before DOM tagger runs */
+html.awt-active.awt-site-chatgpt [data-message-author-role="assistant"]:not([data-awt-role="assistant-card"] *):not(:has([data-awt-role="assistant-card"])) {
+  background-color: var(--awt-surface) !important;
   backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
   -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
   border: 1px solid var(--awt-border) !important;
   border-radius: 18px !important;
-  padding: 16px 20px !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+  padding: 18px 22px !important;
+  color: var(--awt-text-primary) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22) !important;
 }
 
-/* User Message Bubble */
-html.awt-active.awt-site-chatgpt [data-message-author-role="user"] .user-message-bubble-color,
-html.awt-active.awt-site-chatgpt [data-message-author-role="user"] > div > div {
-  background: var(--awt-user-bubble) !important;
-  backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+html.awt-active.awt-site-chatgpt [data-message-author-role="user"] .user-message-bubble-color {
+  background-color: var(--awt-user-bubble) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
   border: 1px solid var(--awt-border) !important;
+  border-radius: 18px !important;
   color: var(--awt-text-primary) !important;
 }
 
-/* Code Blocks */
-html.awt-active.awt-site-chatgpt pre,
-html.awt-active.awt-site-chatgpt pre > div {
-  background: var(--awt-code-bg) !important;
-  border-color: var(--awt-border) !important;
+/* Crisp text contrast inside cards */
+html.awt-active.awt-site-chatgpt [data-awt-role="assistant-card"] .markdown,
+html.awt-active.awt-site-chatgpt [data-awt-role="assistant-card"] .prose {
+  color: var(--awt-text-primary) !important;
 }
 
 /* Send button accent */
@@ -105,12 +167,15 @@ html.awt-active.awt-site-chatgpt button[data-testid="send-button"] {
   color: #ffffff !important;
 }
 
-/* Modals / Popovers / Menus remain crisp & opaque enough to read */
+/* Modals, Popovers, Menus & Tooltips remain crisp and opaque enough to read */
 html.awt-active.awt-site-chatgpt [role="dialog"],
 html.awt-active.awt-site-chatgpt [role="menu"],
-html.awt-active.awt-site-chatgpt [data-radix-popper-content-wrapper] > div {
+html.awt-active.awt-site-chatgpt [role="listbox"],
+html.awt-active.awt-site-chatgpt [data-radix-popper-content-wrapper] > div,
+html.awt-active.awt-site-chatgpt [data-floating-ui-portal] [role="dialog"],
+html.awt-active.awt-site-chatgpt [data-floating-ui-portal] [role="menu"] {
   background-color: var(--awt-overlay-bg) !important;
   backdrop-filter: blur(calc(var(--awt-blur) * 1.15)) saturate(145%) !important;
   -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 1.15)) saturate(145%) !important;
-  border-color: var(--awt-border) !important;
+  border: 1px solid var(--awt-border) !important;
 }

@@ -1,14 +1,18 @@
 /* ==========================================================================
-   AuraFlow — Google Gemini (gemini.google.com) Tailored Theme
-   Overrides Material 3 design tokens + applies readable glassmorphism.
+   AuraFlow — Google Gemini (gemini.google.com) Tailored Glass Theme
+   Overrides M3 / GM3 / Bard surface tokens + pairs with universal DOM glass
+   roles in base.css + content.js so Sidebar, Composer, User & AI cards match Preview.
    ========================================================================== */
 
-html.awt-active.awt-site-gemini {
+html.awt-active.awt-site-gemini,
+html.awt-active.awt-site-gemini body,
+html[data-awt-active="true"][data-awt-site="gemini"] {
+  /* Gemini / Material 3 tokens */
   --gem-sys-color--surface: transparent !important;
   --gem-sys-color--surface-dim: transparent !important;
   --gem-sys-color--surface-bright: var(--awt-surface) !important;
-  --gem-sys-color--surface-container-lowest: var(--awt-surface-soft) !important;
-  --gem-sys-color--surface-container-low: var(--awt-sidebar) !important;
+  --gem-sys-color--surface-container-lowest: transparent !important;
+  --gem-sys-color--surface-container-low: transparent !important;
   --gem-sys-color--surface-container: var(--awt-surface) !important;
   --gem-sys-color--surface-container-high: var(--awt-surface-strong) !important;
   --gem-sys-color--surface-container-highest: var(--awt-composer) !important;
@@ -19,8 +23,23 @@ html.awt-active.awt-site-gemini {
   --gem-sys-color--outline: var(--awt-border-strong) !important;
   --gem-sys-color--outline-variant: var(--awt-border) !important;
 
+  /* GM3 / MD3 tokens used in newer Gemini UI builds */
+  --gm3-sys-color-surface: transparent !important;
+  --gm3-sys-color-surface-dim: transparent !important;
+  --gm3-sys-color-surface-container-lowest: transparent !important;
+  --gm3-sys-color-surface-container-low: transparent !important;
+  --gm3-sys-color-surface-container: var(--awt-surface) !important;
+  --gm3-sys-color-surface-container-high: var(--awt-surface-strong) !important;
+  --gm3-sys-color-surface-container-highest: var(--awt-composer) !important;
+  --gm3-sys-color-on-surface: var(--awt-text-primary) !important;
+  --gm3-sys-color-on-surface-variant: var(--awt-text-secondary) !important;
+
+  --md-sys-color-surface: transparent !important;
+  --md-sys-color-surface-container-low: transparent !important;
+  --md-sys-color-surface-container: var(--awt-surface) !important;
+
   --bard-color-main-bg: transparent !important;
-  --bard-color-sidenav-bg: var(--awt-sidebar) !important;
+  --bard-color-sidenav-bg: transparent !important;
   --mat-sidenav-container-background-color: transparent !important;
   --mat-sidenav-content-background-color: transparent !important;
   --mat-sidenav-container-text-color: var(--awt-text-primary) !important;
@@ -28,6 +47,8 @@ html.awt-active.awt-site-gemini {
 
 /* Transparent root app shells so video wallpaper shines through */
 html.awt-active.awt-site-gemini chat-app,
+html.awt-active.awt-site-gemini chat-window,
+html.awt-active.awt-site-gemini chat-window-content,
 html.awt-active.awt-site-gemini bard-sidenav-container,
 html.awt-active.awt-site-gemini bard-sidenav-content,
 html.awt-active.awt-site-gemini mat-sidenav-container,
@@ -35,6 +56,8 @@ html.awt-active.awt-site-gemini mat-sidenav-content,
 html.awt-active.awt-site-gemini mat-drawer-container,
 html.awt-active.awt-site-gemini mat-drawer-content,
 html.awt-active.awt-site-gemini main,
+html.awt-active.awt-site-gemini infinite-scroller,
+html.awt-active.awt-site-gemini .chat-mode-scroller,
 html.awt-active.awt-site-gemini .chat-container,
 html.awt-active.awt-site-gemini .conversation-container,
 html.awt-active.awt-site-gemini .chat-history,
@@ -43,28 +66,40 @@ html.awt-active.awt-site-gemini input-container {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
+  isolation: auto !important;
 }
 
-/* Remove solid fade masks above/below input area */
+/* Strip dark fade gradients above/below Gemini input area */
 html.awt-active.awt-site-gemini .input-gradient,
 html.awt-active.awt-site-gemini .bottom-container::before,
-html.awt-active.awt-site-gemini input-container::before {
+html.awt-active.awt-site-gemini .bottom-container::after,
+html.awt-active.awt-site-gemini input-container::before,
+html.awt-active.awt-site-gemini input-container::after,
+html.awt-active.awt-site-gemini [class*="input-gradient"] {
   background: transparent !important;
   background-image: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
-/* Glass Sidebar */
+/* Sidebar fallback before DOM tagging settles */
 html.awt-active.awt-site-gemini bard-sidenav,
 html.awt-active.awt-site-gemini mat-sidenav,
-html.awt-active.awt-site-gemini mat-drawer,
-html.awt-active.awt-site-gemini side-navigation-content {
+html.awt-active.awt-site-gemini mat-drawer {
   background: var(--awt-sidebar) !important;
   backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
   -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
   border-right: 1px solid var(--awt-border) !important;
 }
 
-/* Top bar subtle glass */
+html.awt-active.awt-site-gemini side-navigation-content,
+html.awt-active.awt-site-gemini .sidenav-with-history-container {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Top bar transparent */
 html.awt-active.awt-site-gemini top-bar-actions,
 html.awt-active.awt-site-gemini .desktop-ogb-buffer,
 html.awt-active.awt-site-gemini header {
@@ -79,45 +114,38 @@ html.awt-active.awt-site-gemini rich-textarea {
   color: var(--awt-text-primary) !important;
 }
 
-html.awt-active.awt-site-gemini .input-area-container,
-html.awt-active.awt-site-gemini .text-input-field-with-actions {
+html.awt-active.awt-site-gemini .input-area-container:not([data-awt-role="composer"] *),
+html.awt-active.awt-site-gemini .text-input-field-with-actions:not([data-awt-role="composer"] *) {
   background: var(--awt-composer) !important;
   backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
   -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
   border: 1px solid var(--awt-border) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--awt-accent-soft) !important;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24) !important;
 }
 
-html.awt-active.awt-site-gemini .input-area-container:focus-within,
-html.awt-active.awt-site-gemini .text-input-field-with-actions:focus-within {
-  border-color: var(--awt-accent) !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34), 0 0 22px var(--awt-accent-soft) !important;
-}
-
-/* User query bubble */
+/* User query bubble fallback */
 html.awt-active.awt-site-gemini .user-query-bubble-with-background,
-html.awt-active.awt-site-gemini user-query-content .query-text {
+html.awt-active.awt-site-gemini user-query-content .query-text:not([data-awt-role="user-bubble"] *) {
   background: var(--awt-user-bubble) !important;
-  backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
   border: 1px solid var(--awt-border) !important;
   color: var(--awt-text-primary) !important;
   border-radius: 18px !important;
 }
 
-/* Model response card for high legibility over video */
-html.awt-active.awt-site-gemini model-response .response-container,
-html.awt-active.awt-site-gemini .presented-response-container {
+/* Model response card fallback */
+html.awt-active.awt-site-gemini model-response .response-container:not([data-awt-role="assistant-card"] *):not(:has([data-awt-role="assistant-card"])),
+html.awt-active.awt-site-gemini .presented-response-container:not([data-awt-role="assistant-card"] *):not(:has([data-awt-role="assistant-card"])) {
   background: var(--awt-surface) !important;
   backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
   -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
   border: 1px solid var(--awt-border) !important;
-  border-radius: 20px !important;
+  border-radius: 18px !important;
   padding: 18px 22px !important;
   margin-bottom: 14px !important;
   color: var(--awt-text-primary) !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22) !important;
 }
 
 /* Code blocks stay crisp and legible */
@@ -129,6 +157,14 @@ html.awt-active.awt-site-gemini pre {
   border-radius: 12px !important;
 }
 
+/* Inline code pills stay neat inside glass card */
+html.awt-active.awt-site-gemini [data-awt-role="assistant-card"] code:not(pre code) {
+  background: var(--awt-code-bg) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 6px !important;
+  padding: 1px 5px !important;
+}
+
 /* Links & accent buttons */
 html.awt-active.awt-site-gemini a:not(.mat-mdc-menu-item),
 html.awt-active.awt-site-gemini .send-button-icon {
@@ -138,7 +174,9 @@ html.awt-active.awt-site-gemini .send-button-icon {
 html.awt-active.awt-site-gemini .mat-mdc-menu-panel,
 html.awt-active.awt-site-gemini .mdc-dialog__surface,
 html.awt-active.awt-site-gemini .cdk-overlay-pane [role="menu"],
-html.awt-active.awt-site-gemini .cdk-overlay-pane [role="dialog"] {
+html.awt-active.awt-site-gemini .cdk-overlay-pane [role="dialog"],
+html.awt-active.awt-site-gemini [role="menu"],
+html.awt-active.awt-site-gemini [role="dialog"] {
   background: var(--awt-overlay-bg) !important;
   backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;
   -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;

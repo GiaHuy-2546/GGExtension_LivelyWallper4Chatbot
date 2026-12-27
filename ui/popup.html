@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AuraFlow — Video Wallpaper & Theme</title>
+  <title>AuraFlow</title>
   <link rel="stylesheet" href="ui.css" />
 </head>
 <body data-mode="popup">
   <header class="app-header">
     <div class="brand">
-      <div class="brand-logo">✦</div>
-      <div>
-        <div class="brand-title">AuraFlow</div>
-        <div class="brand-sub">Video Wallpaper & Auto Theme</div>
-      </div>
+      <div class="brand-logo">A</div>
+      <div class="brand-title">AuraFlow</div>
     </div>
     <div class="header-actions">
-      <button id="btn-open-studio" class="btn btn-sm" title="Mở Theme Studio toàn màn hình">Studio ↗</button>
-      <label class="switch" title="Bật / Tắt toàn bộ Extension">
+      <button id="btn-open-studio" class="btn btn-sm" title="Mở Studio toàn màn hình">Studio ↗</button>
+      <label class="switch" title="Bật / Tắt tiện ích">
         <input id="toggle-global" type="checkbox" />
         <span class="switch-track"></span>
       </label>
@@ -28,19 +25,19 @@
     <div class="current-site-top">
       <div class="site-meta">
         <div class="site-host-row">
-          <span id="current-site-host" class="site-host">Đang kiểm tra trang...</span>
-          <span id="current-site-badge" class="badge hidden">AI Web</span>
+          <span id="current-site-host" class="site-host">Đang kiểm tra...</span>
+          <span id="current-site-badge" class="badge hidden">AI</span>
         </div>
-        <span id="current-site-status" class="hint">Bật/tắt nền cho trang hiện tại</span>
+        <span id="current-site-status" class="hint"></span>
       </div>
-      <label class="switch" title="Bật / Tắt wallpaper cho trang này">
+      <label class="switch" title="Bật / Tắt cho trang này">
         <input id="toggle-current-site" type="checkbox" />
         <span class="switch-track"></span>
       </label>
     </div>
     <div id="current-site-preset-row" class="input-row hidden">
-      <span class="hint" style="white-space: nowrap;">Theme riêng:</span>
-      <select id="select-current-site-preset" class="select" style="padding: 4px 7px; font-size: 11.5px;"></select>
+      <span class="hint" style="white-space: nowrap;">Theme:</span>
+      <select id="select-current-site-preset" class="select" style="padding: 5px 8px; font-size: 12px;"></select>
     </div>
   </section>
 
@@ -55,7 +52,7 @@
     <section id="panel-theme" class="tab-panel is-active">
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">🎬 Video / Ảnh Wallpaper</span>
+          <span class="section-title">Hình nền</span>
           <span id="active-preset-pill" class="badge">Neon Nebula</span>
         </div>
 
@@ -63,18 +60,17 @@
           <div id="wp-mini-preview" class="wp-mini-preview">
             <video id="wp-mini-video" autoplay muted loop playsinline class="hidden"></video>
             <img id="wp-mini-img" alt="" class="hidden" />
-            <span id="wp-mini-label" class="wp-mini-label">Gradient động mặc định</span>
+            <span id="wp-mini-label" class="wp-mini-label">Gradient mặc định</span>
           </div>
 
           <div class="btn-row">
-            <button id="btn-pick-media" class="btn btn-primary btn-sm" style="flex: 1;">📁 Chọn Video / Ảnh từ máy</button>
-            <button id="btn-clear-media" class="btn btn-sm" title="Chuyển về nền Gradient động">✨ Gradient</button>
+            <button id="btn-pick-media" class="btn btn-primary btn-sm" style="flex: 1;">Chọn Video / Ảnh</button>
+            <button id="btn-clear-media" class="btn btn-sm" title="Dùng nền Gradient">Gradient</button>
           </div>
-          <div class="hint">Kéo thả trực tiếp .mp4 / .webm / .gif / .jpg vào đây, hoặc bấm chọn file (mở Studio để tránh đóng popup).</div>
 
           <div class="input-row">
-            <input id="input-wallpaper-url" class="input" type="url" placeholder="Hoặc dán URL video/ảnh trực tiếp (.mp4, .webm, .png...)" />
-            <button id="btn-apply-url" class="btn btn-sm">Dùng URL</button>
+            <input id="input-wallpaper-url" class="input" type="url" placeholder="Hoặc dán link .mp4, .webm, .png..." />
+            <button id="btn-apply-url" class="btn btn-sm">Áp dụng</button>
           </div>
           <input id="input-media-file" type="file" accept="video/*,image/*" class="hidden" />
         </div>
@@ -82,80 +78,74 @@
 
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">🎨 Chế độ phối màu Theme</span>
+          <span class="section-title">Màu giao diện</span>
         </div>
 
         <div class="segmented" id="theme-mode-switch">
-          <button class="seg-btn is-active" data-theme-mode="auto">✨ Tự động theo video</button>
-          <button class="seg-btn" data-theme-mode="manual">🎛️ Chỉnh thủ công</button>
+          <button class="seg-btn is-active" data-theme-mode="auto">Tự động</button>
+          <button class="seg-btn" data-theme-mode="manual">Thủ công</button>
         </div>
 
-        <!-- AUTO MODE CONTROLS -->
-        <div id="auto-mode-box" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- AUTO MODE -->
+        <div id="auto-mode-box" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="segmented cols-3" id="auto-tone-switch">
+            <button class="seg-btn" data-tone="dark">Kính tối</button>
+            <button class="seg-btn" data-tone="light">Kính sáng</button>
+            <button class="seg-btn" data-tone="auto">Tự nhận</button>
+          </div>
+
+          <div class="swatch-bar">
+            <div id="extracted-swatches" class="swatch-row"></div>
+            <button id="btn-rescan-palette" class="btn btn-xs">Quét lại</button>
+          </div>
+
           <div class="toggle-row">
-            <div class="toggle-text">
-              <span class="toggle-title">Đồng bộ màu động theo từng cảnh</span>
-              <span class="hint">Tự đổi màu mượt khi cảnh video thay đổi</span>
-            </div>
+            <span class="toggle-title">Đổi màu theo cảnh video</span>
             <label class="switch">
               <input id="toggle-live-sync" type="checkbox" />
               <span class="switch-track"></span>
             </label>
           </div>
-
-          <div>
-            <div class="section-header" style="margin-bottom: 6px;">
-              <span class="hint">Bảng màu trích xuất (bấm để chọn màu nhấn):</span>
-              <button id="btn-rescan-palette" class="btn btn-xs">🔄 Quét lại màu</button>
-            </div>
-            <div id="extracted-swatches" class="swatch-row"></div>
-          </div>
-
-          <div class="segmented cols-3" id="auto-tone-switch">
-            <button class="seg-btn" data-tone="dark">🌙 Kính tối</button>
-            <button class="seg-btn" data-tone="light">☀️ Kính sáng</button>
-            <button class="seg-btn" data-tone="auto">🤖 Tự nhận</button>
-          </div>
         </div>
 
-        <!-- MANUAL MODE CONTROLS -->
-        <div id="manual-mode-box" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- MANUAL MODE -->
+        <div id="manual-mode-box" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
           <div class="segmented" id="manual-tone-switch">
-            <button class="seg-btn" data-tone="dark">🌙 Nền kính tối</button>
-            <button class="seg-btn" data-tone="light">☀️ Nền kính sáng</button>
+            <button class="seg-btn" data-tone="dark">Kính tối</button>
+            <button class="seg-btn" data-tone="light">Kính sáng</button>
           </div>
 
           <div class="color-grid">
             <div class="color-field">
-              <label for="color-accent">Màu nhấn chính</label>
+              <label for="color-accent">Màu nhấn</label>
               <div class="color-picker-wrap">
                 <span class="color-hex" data-hex-for="accent">#7c6cff</span>
                 <input id="color-accent" type="color" data-color-key="accent" />
               </div>
             </div>
             <div class="color-field">
-              <label for="color-accentSecondary">Màu nhấn phụ</label>
+              <label for="color-accentSecondary">Màu phụ</label>
               <div class="color-picker-wrap">
                 <span class="color-hex" data-hex-for="accentSecondary">#38bdf8</span>
                 <input id="color-accentSecondary" type="color" data-color-key="accentSecondary" />
               </div>
             </div>
             <div class="color-field">
-              <label for="color-surfaceTint">Màu kính nền</label>
+              <label for="color-surfaceTint">Kính nền</label>
               <div class="color-picker-wrap">
                 <span class="color-hex" data-hex-for="surfaceTint">#101326</span>
                 <input id="color-surfaceTint" type="color" data-color-key="surfaceTint" />
               </div>
             </div>
             <div class="color-field">
-              <label for="color-borderTint">Màu viền kính</label>
+              <label for="color-borderTint">Viền kính</label>
               <div class="color-picker-wrap">
                 <span class="color-hex" data-hex-for="borderTint">#8b7dff</span>
                 <input id="color-borderTint" type="color" data-color-key="borderTint" />
               </div>
             </div>
             <div class="color-field">
-              <label for="color-userBubbleTint">Bong bóng chat</label>
+              <label for="color-userBubbleTint">Tin nhắn</label>
               <div class="color-picker-wrap">
                 <span class="color-hex" data-hex-for="userBubbleTint">#2a2254</span>
                 <input id="color-userBubbleTint" type="color" data-color-key="userBubbleTint" />
@@ -170,17 +160,17 @@
             </div>
           </div>
 
-          <button id="btn-manual-sync-from-video" class="btn btn-sm">✨ Gợi ý màu thủ công từ video hiện tại</button>
+          <button id="btn-manual-sync-from-video" class="btn btn-sm">Lấy màu từ hình nền</button>
         </div>
       </div>
 
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">🪟 Hiệu ứng kính & Video</span>
+          <span class="section-title">Độ mờ & Hiển thị</span>
         </div>
 
         <div class="slider-row">
-          <div class="slider-label"><span>Độ mờ kính (Glass Blur)</span><strong id="val-glassBlur">18px</strong></div>
+          <div class="slider-label"><span>Độ mờ kính</span><strong id="val-glassBlur">18px</strong></div>
           <input id="range-glassBlur" type="range" min="0" max="40" step="1" data-visual-key="glassBlur" />
         </div>
 
@@ -190,90 +180,86 @@
         </div>
 
         <div class="slider-row">
-          <div class="slider-label"><span>Độ đục thanh bên (Sidebar)</span><strong id="val-sidebarOpacity">72%</strong></div>
+          <div class="slider-label"><span>Độ đục thanh bên</span><strong id="val-sidebarOpacity">72%</strong></div>
           <input id="range-sidebarOpacity" type="range" min="0.15" max="0.95" step="0.01" data-visual-key="sidebarOpacity" />
         </div>
 
         <div class="slider-row">
-          <div class="slider-label"><span>Lớp phủ làm dịu nền (Dim)</span><strong id="val-videoDim">36%</strong></div>
+          <div class="slider-label"><span>Làm dịu hình nền</span><strong id="val-videoDim">36%</strong></div>
           <input id="range-videoDim" type="range" min="0" max="0.85" step="0.01" data-visual-key="videoDim" />
         </div>
 
-        <div class="slider-row">
-          <div class="slider-label"><span>Độ sáng video</span><strong id="val-videoBrightness">100%</strong></div>
-          <input id="range-videoBrightness" type="range" min="0.4" max="1.5" step="0.02" data-visual-key="videoBrightness" />
-        </div>
+        <details class="more-panel">
+          <summary>Tùy chỉnh video nâng cao</summary>
+          <div class="more-panel-body">
+            <div class="slider-row">
+              <div class="slider-label"><span>Độ sáng video</span><strong id="val-videoBrightness">100%</strong></div>
+              <input id="range-videoBrightness" type="range" min="0.4" max="1.5" step="0.02" data-visual-key="videoBrightness" />
+            </div>
 
-        <div class="slider-row">
-          <div class="slider-label"><span>Độ bão hòa màu video</span><strong id="val-videoSaturation">108%</strong></div>
-          <input id="range-videoSaturation" type="range" min="0.4" max="1.8" step="0.02" data-visual-key="videoSaturation" />
-        </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>Độ bão hòa màu</span><strong id="val-videoSaturation">108%</strong></div>
+              <input id="range-videoSaturation" type="range" min="0.4" max="1.8" step="0.02" data-visual-key="videoSaturation" />
+            </div>
 
-        <div class="slider-row">
-          <div class="slider-label"><span>Tốc độ phát video</span><strong id="val-playbackRate">1.00x</strong></div>
-          <input id="range-playbackRate" type="range" min="0.25" max="2.0" step="0.05" data-visual-key="playbackRate" />
-        </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>Tốc độ phát</span><strong id="val-playbackRate">1.00x</strong></div>
+              <input id="range-playbackRate" type="range" min="0.25" max="2.0" step="0.05" data-visual-key="playbackRate" />
+            </div>
 
-        <div class="toggle-row">
-          <div class="toggle-text">
-            <span class="toggle-title">Tạm dừng video khi chuyển tab</span>
-            <span class="hint">Tiết kiệm CPU/GPU và pin máy tính</span>
+            <div class="toggle-row">
+              <span class="toggle-title">Tạm dừng khi ẩn tab</span>
+              <label class="switch">
+                <input id="toggle-pause-hidden" type="checkbox" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
           </div>
-          <label class="switch">
-            <input id="toggle-pause-hidden" type="checkbox" />
-            <span class="switch-track"></span>
-          </label>
-        </div>
+        </details>
       </div>
     </section>
 
-    <!-- TAB 2: PRESETS / SAVED THEMES & SYNC -->
+    <!-- TAB 2: PRESETS -->
     <section id="panel-presets" class="tab-panel">
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">💾 Lưu thành Theme Custom mới</span>
+          <span class="section-title">Lưu theme mới</span>
         </div>
         <div class="input-row">
-          <input id="input-new-preset-name" class="input" type="text" placeholder="Đặt tên theme (VD: Cyberpunk Tokyo...)" />
-          <button id="btn-save-new-preset" class="btn btn-primary btn-sm">Lưu mới</button>
+          <input id="input-new-preset-name" class="input" type="text" placeholder="Tên theme..." />
+          <button id="btn-save-new-preset" class="btn btn-primary btn-sm">Lưu</button>
         </div>
       </div>
 
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">☁️ Chuyển Theme sang máy / trình duyệt khác</span>
-        </div>
-        <label class="toggle-row" style="cursor: pointer;">
-          <div class="toggle-text">
-            <span class="toggle-title">Đính kèm file nền (≤ 15MB) vào file JSON</span>
-            <span class="hint">Bật để mang theo cả video/ảnh nhỏ sang máy mới</span>
-          </div>
-          <input id="check-embed-media" type="checkbox" checked />
-        </label>
-        <div class="btn-row">
-          <button id="btn-export-all" class="btn btn-sm" style="flex: 1;">⬇️ Xuất tất cả (.json)</button>
-          <button id="btn-import-json" class="btn btn-primary btn-sm" style="flex: 1;">⬆️ Nhập Theme (.json)</button>
-        </div>
-        <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
-      </div>
-
-      <div class="section-card">
-        <div class="section-header">
-          <span class="section-title">📚 Danh sách Theme đã lưu</span>
+          <span class="section-title">Theme đã lưu</span>
           <span id="preset-count-badge" class="badge badge-muted">0</span>
         </div>
         <div id="preset-list" class="preset-list"></div>
       </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Sao lưu & Chuyển máy</span>
+        </div>
+        <div class="btn-row">
+          <button id="btn-export-all" class="btn btn-sm" style="flex: 1;">Xuất .json</button>
+          <button id="btn-import-json" class="btn btn-primary btn-sm" style="flex: 1;">Nhập .json</button>
+        </div>
+        <label class="inline-check">
+          <input id="check-embed-media" type="checkbox" checked />
+          <span>Kèm file nền (≤ 15MB)</span>
+        </label>
+        <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
+      </div>
     </section>
 
-    <!-- TAB 3: PER-SITE CONTROLS -->
+    <!-- TAB 3: SITES -->
     <section id="panel-sites" class="tab-panel">
       <div class="section-card">
         <div class="toggle-row">
-          <div class="toggle-text">
-            <span class="toggle-title">Bật mặc định cho mọi trang web khác</span>
-            <span class="hint">Tắt = chỉ bật cho các web AI & trang bạn chọn</span>
-          </div>
+          <span class="toggle-title">Bật cho mọi trang web khác</span>
           <label class="switch">
             <input id="toggle-default-other-sites" type="checkbox" />
             <span class="switch-track"></span>
@@ -283,17 +269,17 @@
 
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">🤖 Trang web AI phổ biến (mặc định BẬT)</span>
+          <span class="section-title">Trang AI</span>
         </div>
         <div id="ai-site-list" class="site-list"></div>
       </div>
 
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">🌐 Trang web tùy chỉnh khác</span>
+          <span class="section-title">Trang tùy chỉnh</span>
         </div>
         <div class="input-row">
-          <input id="input-custom-host" class="input" type="text" placeholder="Nhập tên miền (VD: github.com, notion.so)" />
+          <input id="input-custom-host" class="input" type="text" placeholder="VD: github.com, notion.so" />
           <button id="btn-add-custom-host" class="btn btn-primary btn-sm">Thêm</button>
         </div>
         <div id="custom-site-list" class="site-list"></div>

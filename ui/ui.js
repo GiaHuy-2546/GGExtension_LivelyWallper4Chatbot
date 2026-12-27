@@ -40,10 +40,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function applyUiAccent(preset) {
-    if (!preset || !preset.colors) return;
-    document.documentElement.style.setProperty('--ui-accent', preset.colors.accent || '#7c6cff');
-    document.documentElement.style.setProperty('--ui-accent-2', preset.colors.accentSecondary || '#38bdf8');
+  function applyUiAccent(_preset) {
+    // Keep the extension UI palette clean, bright, and consistent (no neon overrides)
   }
 
   // ---------------------------------------------------------------------------
@@ -142,7 +140,7 @@
       activePreviewObjectUrl = URL.createObjectURL(record.blob);
       const isImg = wp.mediaKind === 'image' || record.kind === 'image';
       if (miniLabel) {
-        miniLabel.textContent = `${isImg ? '🖼️' : '🎬'} ${record.name || wp.fileName || 'Local Media'} (${formatBytes(record.size)})`;
+        miniLabel.textContent = `${record.name || wp.fileName || 'Local Media'} (${formatBytes(record.size)})`;
       }
       if (isImg) {
         if (miniImg) { miniImg.src = activePreviewObjectUrl; miniImg.classList.remove('hidden'); }
@@ -164,7 +162,7 @@
       }
     } else if (wp.type === 'url' && wp.url) {
       const isImg = wp.mediaKind === 'image' || /\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(wp.url);
-      if (miniLabel) miniLabel.textContent = `🔗 ${wp.url}`;
+      if (miniLabel) miniLabel.textContent = wp.url;
       if (isImg) {
         if (miniImg) { miniImg.src = wp.url; miniImg.classList.remove('hidden'); }
         if (studioImg) { studioImg.src = wp.url; studioImg.classList.add('is-visible'); }
@@ -181,7 +179,7 @@
         }
       }
     } else {
-      if (miniLabel) miniLabel.textContent = '✨ Gradient động theo màu Theme';
+      if (miniLabel) miniLabel.textContent = 'Gradient động';
     }
   }
 
@@ -215,7 +213,7 @@
     toggleEl.checked = resolved.enabled;
 
     if (siteType !== 'generic') {
-      badgeEl.textContent = 'AI Web';
+      badgeEl.textContent = 'AI';
       badgeEl.className = 'badge badge-green';
     } else {
       badgeEl.textContent = 'Web';
@@ -223,10 +221,10 @@
     }
 
     statusEl.textContent = !state.globalEnabled
-      ? 'Extension đang tắt toàn cục'
+      ? 'Tiện ích đang tắt'
       : resolved.enabled
-        ? `Đang bật theme "${resolved.preset ? resolved.preset.name : ''}"`
-        : 'Đang tắt wallpaper cho trang này';
+        ? `Đang dùng: ${resolved.preset ? resolved.preset.name : ''}`
+        : 'Đang tắt trên trang này';
 
     // Populate per-site theme override dropdown
     presetRow.classList.remove('hidden');
@@ -234,7 +232,7 @@
     presetSel.innerHTML = '';
     const optGlobal = document.createElement('option');
     optGlobal.value = '';
-    optGlobal.textContent = `Theo theme chung (${AWT.storage.getActivePreset(state).name})`;
+    optGlobal.textContent = `Mặc định (${AWT.storage.getActivePreset(state).name})`;
     presetSel.appendChild(optGlobal);
     for (const p of state.presets) {
       const opt = document.createElement('option');
@@ -358,18 +356,15 @@
             <span class="preset-dot" style="background:${p.colors.surfaceTint}"></span>
           </div>
         </div>
-        ${p.description ? '<div class="hint preset-desc"></div>' : ''}
         <div class="preset-actions">
-          <button class="btn btn-xs ${isActive ? 'btn-primary' : ''}" data-action="apply">${isActive ? '✓ Đang dùng' : 'Áp dụng'}</button>
+          <button class="btn btn-xs ${isActive ? 'btn-primary' : ''}" data-action="apply">${isActive ? 'Đang dùng' : 'Áp dụng'}</button>
           <button class="btn btn-xs" data-action="duplicate">Nhân bản</button>
-          <button class="btn btn-xs" data-action="export">Xuất .json</button>
+          <button class="btn btn-xs" data-action="export">Xuất</button>
           ${state.presets.length > 1 ? '<button class="btn btn-xs btn-danger" data-action="delete">Xóa</button>' : ''}
         </div>
       `;
 
       card.querySelector('.preset-name').textContent = p.name;
-      const descEl = card.querySelector('.preset-desc');
-      if (descEl) descEl.textContent = p.description;
 
       card.querySelector('[data-action="apply"]').addEventListener('click', async () => {
         state.activePresetId = p.id;
@@ -493,7 +488,7 @@
     const customEntries = Object.entries(state.sites).filter(([host]) => !aiHostsSet.has(host));
 
     if (customEntries.length === 0) {
-      customList.innerHTML = '<div class="hint">Chưa có trang web tùy chỉnh nào. Bạn có thể thêm tên miền ở trên hoặc bật trực tiếp từ Popup khi đang mở trang đó.</div>';
+      customList.innerHTML = '<div class="hint">Chưa có trang web tùy chỉnh nào.</div>';
       return;
     }
 
@@ -502,7 +497,7 @@
       row.className = 'site-row';
       row.innerHTML = `
         <div class="site-row-left">
-          <div class="site-icon">🌐</div>
+          <div class="site-icon">W</div>
           <div class="site-row-info">
             <span class="site-row-name"></span>
             <span class="site-row-host">${entry.enabled ? 'Đang bật' : 'Đang tắt'}</span>

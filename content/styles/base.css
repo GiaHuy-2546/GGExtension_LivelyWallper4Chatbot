@@ -1,6 +1,7 @@
 /* ==========================================================================
-   AuraFlow — Base Layer & Universal Glassmorphism Rules
+   AuraFlow — Base Layer & Universal Frosted-Glass Role Rules
    All rules strictly scoped under html.awt-active so disabled sites have 0% impact.
+   Matches the exact visual language of the Studio Live Preview (MongMuốn).
    ========================================================================== */
 
 #awt-wallpaper-iframe {
@@ -22,10 +23,155 @@ html.awt-active body {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
-  transition: color 0.5s ease;
+  isolation: auto !important;
+  transition: color 0.35s ease;
 }
 
-/* Smooth theme color transitions for dynamic video sync */
+/* ==========================================================================
+   Universal DOM-Engine Clearing Rules (High Specificity: 0,4,1)
+   Always outranks site token utility classes regardless of stylesheet order.
+   ========================================================================== */
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-clear-bg="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  isolation: auto !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-bottom-clear="true"],
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-bottom-clear="true"]::before,
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-bottom-clear="true"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-inner-clear="true"],
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-sidebar-inner="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-turn-parent="true"] {
+  isolation: auto !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+
+/* ==========================================================================
+   Universal Frosted-Glass Roles (Sidebar, Header, Composer, User & AI Cards)
+   ========================================================================== */
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="sidebar"] {
+  background-color: var(--awt-sidebar) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  border-right: 1px solid var(--awt-border) !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="header"] {
+  background-color: var(--awt-header-bg) !important;
+  background-image: none !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.7)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.7)) saturate(135%) !important;
+  border-bottom: 1px solid var(--awt-border) !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="composer"] {
+  background-color: var(--awt-composer) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24) !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="composer"]:focus-within {
+  border-color: var(--awt-accent) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.30), 0 0 18px var(--awt-accent-soft) !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="user-bubble"] {
+  background-color: var(--awt-user-bubble) !important;
+  background-image: none !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.9)) saturate(140%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 18px !important;
+  color: var(--awt-text-primary) !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.20) !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="assistant-card"] {
+  background-color: var(--awt-surface) !important;
+  background-image: none !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 18px !important;
+  padding: 16px 20px !important;
+  margin-top: 8px !important;
+  margin-bottom: 12px !important;
+  box-sizing: border-box !important;
+  color: var(--awt-text-primary) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+
+/* Ironclad anti-nesting fail-safe: never allow nested glass cards or bubbles */
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="assistant-card"] [data-awt-role="assistant-card"],
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="user-bubble"] [data-awt-role="user-bubble"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="code-card"],
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="assistant-card"] pre {
+  background-color: var(--awt-code-bg) !important;
+  background-image: none !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 12px !important;
+}
+
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="code-card"] pre,
+html.awt-active[data-awt-active="true"][data-awt-site] [data-awt-role="code-card"] > div {
+  background-color: transparent !important;
+  border-color: var(--awt-border) !important;
+}
+
+/* Crisp overlays / dialogs / menus on all sites */
+html.awt-active[data-awt-active="true"][data-awt-site] [role="dialog"],
+html.awt-active[data-awt-active="true"][data-awt-site] [role="menu"],
+html.awt-active[data-awt-active="true"][data-awt-site] [role="listbox"] {
+  background-color: var(--awt-overlay-bg) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 1.15)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 1.15)) saturate(145%) !important;
+  border-color: var(--awt-border) !important;
+}
+
+/* Smooth scrollbars */
 html.awt-active * {
   scrollbar-color: var(--awt-border-strong) transparent;
 }
