@@ -24,13 +24,15 @@ Tiện ích trình duyệt (Chrome / Edge / Brave / Cốc Cốc — chuẩn **Ma
 
 ## Cách cài đặt vào Chrome / Edge
 
-1. Mở trình duyệt và truy cập:
+1. Tải mã nguồn về máy:
+   - Clone repo:
+     ```bash
+     git clone https://github.com/GiaHuy-2546/GGExtension_LivelyWallper4Chatbot.git
+     ```
+   - Hoặc bấm **Code → Download ZIP** trên GitHub rồi giải nén.
+2. Mở trình duyệt và truy cập:
    - Chrome: `chrome://extensions/`
    - Edge: `edge://extensions/`
-2. Bật **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
-3. Bấm **Load unpacked** (Tải tiện ích đã giải nén).
-4. Chọn thư mục:
-   ```
-   D:\CodingThings\Custom_Coding_Things\AI_Wallpaper_Theme
-   ```
+3. Bật **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
+4. Bấm **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục mã nguồn vừa tải về (thư mục chứa file `manifest.json`).
 5. Ghim biểu tượng **AuraFlow** lên thanh công cụ, mở thử `gemini.google.com`, `chatgpt.com` hoặc `claude.ai`, rồi bấm **Studio ↗** để tải video wallpaper lên và trải nghiệm!
