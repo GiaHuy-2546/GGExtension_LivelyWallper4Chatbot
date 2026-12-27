@@ -1,0 +1,92 @@
+/* ==========================================================================
+   AuraFlow — Base Layer & Universal Glassmorphism Rules
+   All rules strictly scoped under html.awt-active so disabled sites have 0% impact.
+   ========================================================================== */
+
+#awt-wallpaper-iframe {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: -2147483647 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  display: block !important;
+}
+
+html.awt-active,
+html.awt-active body {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transition: color 0.5s ease;
+}
+
+/* Smooth theme color transitions for dynamic video sync */
+html.awt-active * {
+  scrollbar-color: var(--awt-border-strong) transparent;
+}
+
+html.awt-active ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.awt-active ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.awt-active ::-webkit-scrollbar-thumb {
+  background: var(--awt-border);
+  border-radius: 999px;
+}
+
+html.awt-active ::-webkit-scrollbar-thumb:hover {
+  background: var(--awt-border-strong);
+}
+
+html.awt-active ::selection {
+  background: var(--awt-accent-glow) !important;
+  color: var(--awt-text-primary) !important;
+}
+
+/* ==========================================================================
+   Universal / Generic Site Support (when user enables AuraFlow on any other web)
+   ========================================================================== */
+
+html.awt-active.awt-site-generic body {
+  color: var(--awt-text-primary);
+}
+
+html.awt-active.awt-site-generic #app,
+html.awt-active.awt-site-generic #root,
+html.awt-active.awt-site-generic #__next,
+html.awt-active.awt-site-generic main {
+  background-color: var(--awt-surface-soft) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(130%) !important;
+}
+
+html.awt-active.awt-site-generic header,
+html.awt-active.awt-site-generic nav,
+html.awt-active.awt-site-generic aside {
+  background-color: var(--awt-sidebar) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  border-color: var(--awt-border) !important;
+}
+
+html.awt-active.awt-site-generic article,
+html.awt-active.awt-site-generic [role="dialog"] {
+  background-color: var(--awt-surface) !important;
+  backdrop-filter: blur(var(--awt-blur)) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) !important;
+  border-color: var(--awt-border) !important;
+}
+
+html.awt-active.awt-site-generic a {
+  color: var(--awt-accent);
+}

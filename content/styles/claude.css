@@ -1,0 +1,88 @@
+/* ==========================================================================
+   AuraFlow — Claude (claude.ai) Tailored Theme
+   Uses valid HSL channel variables for Claude's native Tailwind tokens + glass cards.
+   ========================================================================== */
+
+html.awt-active.awt-site-claude {
+  --accent-main-000: var(--awt-accent-hsl) !important;
+  --accent-main-100: var(--awt-accent-hsl) !important;
+  --accent-main-200: var(--awt-accent-hsl) !important;
+  --accent-pro-100: var(--awt-accent-hsl) !important;
+  --accent-secondary-100: var(--awt-accent-hsl) !important;
+}
+
+/* Make main canvas wrappers transparent */
+html.awt-active.awt-site-claude body,
+html.awt-active.awt-site-claude main,
+html.awt-active.awt-site-claude .bg-bg-100,
+html.awt-active.awt-site-claude .bg-bg-200,
+html.awt-active.awt-site-claude [class*="bg-bg-100"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--awt-text-primary);
+}
+
+/* Glass Sidebar */
+html.awt-active.awt-site-claude nav,
+html.awt-active.awt-site-claude aside {
+  background-color: var(--awt-sidebar) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  border-color: var(--awt-border) !important;
+}
+
+/* Chat Input / Composer Fieldset */
+html.awt-active.awt-site-claude fieldset,
+html.awt-active.awt-site-claude [data-testid="chat-input-ssr"],
+html.awt-active.awt-site-claude .bg-bg-000 {
+  background-color: var(--awt-composer) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  border-color: var(--awt-border) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24) !important;
+}
+
+html.awt-active.awt-site-claude fieldset:focus-within {
+  border-color: var(--awt-accent) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3), 0 0 20px var(--awt-accent-soft) !important;
+}
+
+/* User & Assistant Message Blocks */
+html.awt-active.awt-site-claude [data-testid="user-message"] {
+  background-color: var(--awt-user-bubble) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  color: var(--awt-text-primary) !important;
+}
+
+html.awt-active.awt-site-claude .font-claude-message,
+html.awt-active.awt-site-claude [data-test-render-count] .font-claude-response {
+  background-color: var(--awt-surface) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 18px !important;
+  padding: 16px 20px !important;
+  color: var(--awt-text-primary) !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Code blocks */
+html.awt-active.awt-site-claude pre {
+  background-color: var(--awt-code-bg) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 12px !important;
+}
+
+/* Dialogs & Menus */
+html.awt-active.awt-site-claude [role="dialog"],
+html.awt-active.awt-site-claude [role="menu"],
+html.awt-active.awt-site-claude [data-radix-popper-content-wrapper] > div {
+  background-color: var(--awt-overlay-bg) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;
+  border-color: var(--awt-border) !important;
+}

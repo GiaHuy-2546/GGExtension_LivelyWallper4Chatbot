@@ -1,0 +1,147 @@
+/* ==========================================================================
+   AuraFlow — Google Gemini (gemini.google.com) Tailored Theme
+   Overrides Material 3 design tokens + applies readable glassmorphism.
+   ========================================================================== */
+
+html.awt-active.awt-site-gemini {
+  --gem-sys-color--surface: transparent !important;
+  --gem-sys-color--surface-dim: transparent !important;
+  --gem-sys-color--surface-bright: var(--awt-surface) !important;
+  --gem-sys-color--surface-container-lowest: var(--awt-surface-soft) !important;
+  --gem-sys-color--surface-container-low: var(--awt-sidebar) !important;
+  --gem-sys-color--surface-container: var(--awt-surface) !important;
+  --gem-sys-color--surface-container-high: var(--awt-surface-strong) !important;
+  --gem-sys-color--surface-container-highest: var(--awt-composer) !important;
+  --gem-sys-color--primary: var(--awt-accent) !important;
+  --gem-sys-color--secondary: var(--awt-accent-2) !important;
+  --gem-sys-color--on-surface: var(--awt-text-primary) !important;
+  --gem-sys-color--on-surface-variant: var(--awt-text-secondary) !important;
+  --gem-sys-color--outline: var(--awt-border-strong) !important;
+  --gem-sys-color--outline-variant: var(--awt-border) !important;
+
+  --bard-color-main-bg: transparent !important;
+  --bard-color-sidenav-bg: var(--awt-sidebar) !important;
+  --mat-sidenav-container-background-color: transparent !important;
+  --mat-sidenav-content-background-color: transparent !important;
+  --mat-sidenav-container-text-color: var(--awt-text-primary) !important;
+}
+
+/* Transparent root app shells so video wallpaper shines through */
+html.awt-active.awt-site-gemini chat-app,
+html.awt-active.awt-site-gemini bard-sidenav-container,
+html.awt-active.awt-site-gemini bard-sidenav-content,
+html.awt-active.awt-site-gemini mat-sidenav-container,
+html.awt-active.awt-site-gemini mat-sidenav-content,
+html.awt-active.awt-site-gemini mat-drawer-container,
+html.awt-active.awt-site-gemini mat-drawer-content,
+html.awt-active.awt-site-gemini main,
+html.awt-active.awt-site-gemini .chat-container,
+html.awt-active.awt-site-gemini .conversation-container,
+html.awt-active.awt-site-gemini .chat-history,
+html.awt-active.awt-site-gemini .bottom-container,
+html.awt-active.awt-site-gemini input-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Remove solid fade masks above/below input area */
+html.awt-active.awt-site-gemini .input-gradient,
+html.awt-active.awt-site-gemini .bottom-container::before,
+html.awt-active.awt-site-gemini input-container::before {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Glass Sidebar */
+html.awt-active.awt-site-gemini bard-sidenav,
+html.awt-active.awt-site-gemini mat-sidenav,
+html.awt-active.awt-site-gemini mat-drawer,
+html.awt-active.awt-site-gemini side-navigation-content {
+  background: var(--awt-sidebar) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  border-right: 1px solid var(--awt-border) !important;
+}
+
+/* Top bar subtle glass */
+html.awt-active.awt-site-gemini top-bar-actions,
+html.awt-active.awt-site-gemini .desktop-ogb-buffer,
+html.awt-active.awt-site-gemini header {
+  background: transparent !important;
+}
+
+/* Chat Input / Prompt Composer */
+html.awt-active.awt-site-gemini .input-area-container,
+html.awt-active.awt-site-gemini input-area-v2 .input-area,
+html.awt-active.awt-site-gemini .text-input-field,
+html.awt-active.awt-site-gemini rich-textarea {
+  color: var(--awt-text-primary) !important;
+}
+
+html.awt-active.awt-site-gemini .input-area-container,
+html.awt-active.awt-site-gemini .text-input-field-with-actions {
+  background: var(--awt-composer) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  border: 1px solid var(--awt-border) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--awt-accent-soft) !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+html.awt-active.awt-site-gemini .input-area-container:focus-within,
+html.awt-active.awt-site-gemini .text-input-field-with-actions:focus-within {
+  border-color: var(--awt-accent) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34), 0 0 22px var(--awt-accent-soft) !important;
+}
+
+/* User query bubble */
+html.awt-active.awt-site-gemini .user-query-bubble-with-background,
+html.awt-active.awt-site-gemini user-query-content .query-text {
+  background: var(--awt-user-bubble) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 0.85)) saturate(140%) !important;
+  border: 1px solid var(--awt-border) !important;
+  color: var(--awt-text-primary) !important;
+  border-radius: 18px !important;
+}
+
+/* Model response card for high legibility over video */
+html.awt-active.awt-site-gemini model-response .response-container,
+html.awt-active.awt-site-gemini .presented-response-container {
+  background: var(--awt-surface) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 20px !important;
+  padding: 18px 22px !important;
+  margin-bottom: 14px !important;
+  color: var(--awt-text-primary) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Code blocks stay crisp and legible */
+html.awt-active.awt-site-gemini code-block,
+html.awt-active.awt-site-gemini .code-block,
+html.awt-active.awt-site-gemini pre {
+  background: var(--awt-code-bg) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 12px !important;
+}
+
+/* Links & accent buttons */
+html.awt-active.awt-site-gemini a:not(.mat-mdc-menu-item),
+html.awt-active.awt-site-gemini .send-button-icon {
+  color: var(--awt-accent) !important;
+}
+
+html.awt-active.awt-site-gemini .mat-mdc-menu-panel,
+html.awt-active.awt-site-gemini .mdc-dialog__surface,
+html.awt-active.awt-site-gemini .cdk-overlay-pane [role="menu"],
+html.awt-active.awt-site-gemini .cdk-overlay-pane [role="dialog"] {
+  background: var(--awt-overlay-bg) !important;
+  backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--awt-blur) * 1.1)) saturate(145%) !important;
+  border: 1px solid var(--awt-border) !important;
+  color: var(--awt-text-primary) !important;
+}

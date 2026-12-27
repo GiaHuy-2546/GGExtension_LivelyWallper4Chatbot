@@ -1,0 +1,106 @@
+/* ==========================================================================
+   AuraFlow — Popular AI Sites (DeepSeek, Perplexity, Grok, AI Studio, Copilot, Poe)
+   ========================================================================== */
+
+html.awt-active.awt-site-deepseek,
+html.awt-active.awt-site-perplexity,
+html.awt-active.awt-site-grok,
+html.awt-active.awt-site-aistudio,
+html.awt-active.awt-site-copilot,
+html.awt-active.awt-site-poe {
+  color: var(--awt-text-primary);
+}
+
+/* Transparent root wrappers */
+html.awt-active.awt-site-deepseek #root,
+html.awt-active.awt-site-deepseek #root > div,
+html.awt-active.awt-site-perplexity #__next,
+html.awt-active.awt-site-perplexity main,
+html.awt-active.awt-site-grok main,
+html.awt-active.awt-site-aistudio ms-app,
+html.awt-active.awt-site-aistudio mat-sidenav-container,
+html.awt-active.awt-site-aistudio mat-sidenav-content,
+html.awt-active.awt-site-copilot main,
+html.awt-active.awt-site-poe #__next,
+html.awt-active.awt-site-poe main {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Glass Sidebars & Navs */
+html.awt-active.awt-site-deepseek aside,
+html.awt-active.awt-site-deepseek nav,
+html.awt-active.awt-site-perplexity aside,
+html.awt-active.awt-site-perplexity nav,
+html.awt-active.awt-site-grok aside,
+html.awt-active.awt-site-grok nav,
+html.awt-active.awt-site-aistudio mat-sidenav,
+html.awt-active.awt-site-aistudio ms-navbar,
+html.awt-active.awt-site-copilot aside,
+html.awt-active.awt-site-copilot nav,
+html.awt-active.awt-site-poe aside,
+html.awt-active.awt-site-poe nav {
+  background: var(--awt-sidebar) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(140%) !important;
+  border-color: var(--awt-border) !important;
+}
+
+/* Glass Composers / Textarea Containers */
+html.awt-active.awt-site-deepseek textarea,
+html.awt-active.awt-site-perplexity textarea,
+html.awt-active.awt-site-grok textarea,
+html.awt-active.awt-site-aistudio ms-prompt-input-wrapper,
+html.awt-active.awt-site-copilot textarea,
+html.awt-active.awt-site-poe textarea {
+  color: var(--awt-text-primary) !important;
+}
+
+html.awt-active.awt-site-deepseek form,
+html.awt-active.awt-site-perplexity form,
+html.awt-active.awt-site-grok form,
+html.awt-active.awt-site-aistudio ms-prompt-input-wrapper,
+html.awt-active.awt-site-copilot form,
+html.awt-active.awt-site-poe form {
+  background: var(--awt-composer) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(145%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 18px !important;
+}
+
+/* Readable message / content surfaces */
+html.awt-active.awt-site-deepseek .ds-markdown,
+html.awt-active.awt-site-perplexity .prose,
+html.awt-active.awt-site-grok article,
+html.awt-active.awt-site-aistudio ms-chat-turn,
+html.awt-active.awt-site-copilot article,
+html.awt-active.awt-site-poe [class*="Message_botMessageBubble"] {
+  background: var(--awt-surface) !important;
+  backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(var(--awt-blur)) saturate(135%) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 16px !important;
+  padding: 14px 18px !important;
+  color: var(--awt-text-primary) !important;
+}
+
+html.awt-active.awt-site-deepseek pre,
+html.awt-active.awt-site-perplexity pre,
+html.awt-active.awt-site-grok pre,
+html.awt-active.awt-site-aistudio pre,
+html.awt-active.awt-site-copilot pre,
+html.awt-active.awt-site-poe pre {
+  background: var(--awt-code-bg) !important;
+  border: 1px solid var(--awt-border) !important;
+  border-radius: 10px !important;
+}
+
+html.awt-active.awt-site-deepseek a,
+html.awt-active.awt-site-perplexity a,
+html.awt-active.awt-site-grok a,
+html.awt-active.awt-site-aistudio a,
+html.awt-active.awt-site-copilot a,
+html.awt-active.awt-site-poe a {
+  color: var(--awt-accent);
+}
