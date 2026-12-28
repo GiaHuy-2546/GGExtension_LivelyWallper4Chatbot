@@ -194,6 +194,7 @@
     const toggleEl = $('toggle-current-site');
     const presetRow = $('current-site-preset-row');
     const presetSel = $('select-current-site-preset');
+    const perfBtn = $('btn-current-site-perf');
 
     if (!currentTabHost) {
       hostEl.textContent = 'Trang hệ thống trình duyệt';
@@ -223,10 +224,10 @@
     statusEl.textContent = !state.globalEnabled
       ? 'Tiện ích đang tắt'
       : resolved.enabled
-        ? `Đang dùng: ${resolved.preset ? resolved.preset.name : ''}`
+        ? `Đang dùng: ${resolved.preset ? resolved.preset.name : ''}${resolved.perfMode ? ' · Mượt' : ''}`
         : 'Đang tắt trên trang này';
 
-    // Populate per-site theme override dropdown
+    // Populate per-site theme override dropdown & smooth mode button
     presetRow.classList.remove('hidden');
     const currentOverride = (state.sites[currentTabHost] && state.sites[currentTabHost].presetId) || '';
     presetSel.innerHTML = '';
@@ -241,6 +242,12 @@
       presetSel.appendChild(opt);
     }
     presetSel.value = currentOverride;
+
+    if (perfBtn) {
+      perfBtn.classList.toggle('is-on', Boolean(resolved.perfMode));
+      perfBtn.textContent = resolved.perfMode ? 'Mượt: Bật' : 'Mượt';
+      perfBtn.disabled = !state.globalEnabled || !resolved.enabled;
+    }
   }
 
   function renderThemeTab() {
@@ -435,6 +442,8 @@
 
   function renderSitesTab() {
     $('toggle-default-other-sites').checked = Boolean(state.defaultEnableOtherSites);
+    const globalPerfEl = $('toggle-global-perf-mode');
+    if (globalPerfEl) globalPerfEl.checked = Boolean(state.globalPerfMode);
 
     const aiList = $('ai-site-list');
     aiList.innerHTML = '';
@@ -443,7 +452,8 @@
 
     for (const site of AWT.POPULAR_AI_SITES) {
       site.aliases.forEach((a) => aiHostsSet.add(a));
-      const entry = state.sites[site.host] || { enabled: site.defaultEnabled, presetId: null };
+      const entry = state.sites[site.host] || { enabled: site.defaultEnabled, presetId: null, perfMode: null };
+      const isPerfOn = typeof entry.perfMode === 'boolean' ? entry.perfMode : Boolean(state.globalPerfMode);
 
       const row = document.createElement('div');
       row.className = 'site-row';
@@ -459,6 +469,21 @@
       `;
 
       const right = row.querySelector('.site-row-right');
+      const perfBtn = document.createElement('button');
+      perfBtn.type = 'button';
+      perfBtn.className = 'perf-chip' + (isPerfOn ? ' is-on' : '');
+      perfBtn.textContent = 'Mượt';
+      perfBtn.title = isPerfOn ? 'Đang bật chế độ mượt (bấm để về Full công suất)' : 'Đang Full công suất (bấm để bật chế độ mượt)';
+      perfBtn.addEventListener('click', async () => {
+        const nextVal = !isPerfOn;
+        for (const alias of site.aliases) {
+          state = await AWT.storage.setSitePerfMode(alias, nextVal, site.name);
+        }
+        renderAll();
+        showToast(nextVal ? `Đã bật chế độ mượt cho ${site.name}` : `Đã tắt chế độ mượt cho ${site.name}`);
+      });
+      right.appendChild(perfBtn);
+
       const sel = buildSitePresetSelect(entry.presetId, async (presetId) => {
         for (const alias of site.aliases) {
           state = await AWT.storage.setSitePresetOverride(alias, presetId);
@@ -493,6 +518,7 @@
     }
 
     for (const [host, entry] of customEntries) {
+      const isPerfOn = typeof entry.perfMode === 'boolean' ? entry.perfMode : Boolean(state.globalPerfMode);
       const row = document.createElement('div');
       row.className = 'site-row';
       row.innerHTML = `
@@ -508,6 +534,19 @@
       row.querySelector('.site-row-name').textContent = host;
 
       const right = row.querySelector('.site-row-right');
+      const perfBtn = document.createElement('button');
+      perfBtn.type = 'button';
+      perfBtn.className = 'perf-chip' + (isPerfOn ? ' is-on' : '');
+      perfBtn.textContent = 'Mượt';
+      perfBtn.title = isPerfOn ? 'Đang bật chế độ mượt' : 'Bật chế độ mượt cho trang này';
+      perfBtn.addEventListener('click', async () => {
+        const nextVal = !isPerfOn;
+        state = await AWT.storage.setSitePerfMode(host, nextVal, host);
+        renderAll();
+        showToast(nextVal ? `Đã bật chế độ mượt cho ${host}` : `Đã tắt chế độ mượt cho ${host}`);
+      });
+      right.appendChild(perfBtn);
+
       const sel = buildSitePresetSelect(entry.presetId, async (presetId) => {
         state = await AWT.storage.setSitePresetOverride(host, presetId);
         renderCurrentSiteCard();
@@ -729,6 +768,25 @@
       });
     }
 
+    const btnCurrentSitePerf = $('btn-current-site-perf');
+    if (btnCurrentSitePerf) {
+      btnCurrentSitePerf.addEventListener('click', async () => {
+        if (!currentTabHost) return;
+        const resolved = AWT.storage.resolveForHost(state, currentTabHost);
+        const nextVal = !resolved.perfMode;
+        const matchedAi = AWT.POPULAR_AI_SITES.find((s) => s.aliases.includes(currentTabHost));
+        if (matchedAi) {
+          for (const alias of matchedAi.aliases) {
+            state = await AWT.storage.setSitePerfMode(alias, nextVal, matchedAi.name);
+          }
+        } else {
+          state = await AWT.storage.setSitePerfMode(currentTabHost, nextVal, currentTabHost);
+        }
+        renderAll();
+        showToast(nextVal ? `Đã bật chế độ mượt cho ${currentTabHost}` : `Đã tắt chế độ mượt cho ${currentTabHost}`);
+      });
+    }
+
     // Wallpaper file picker (on Windows Popup, open Studio so file dialog never closes popup)
     const mediaInput = $('input-media-file');
     $('btn-pick-media').addEventListener('click', () => {
@@ -935,7 +993,7 @@
       });
     });
 
-    // Presets: Save new
+    // Presets: Save new (clone current)
     $('btn-save-new-preset').addEventListener('click', async () => {
       const input = $('input-new-preset-name');
       const name = input.value.trim();
@@ -947,8 +1005,26 @@
       state = await AWT.storage.createPresetFromCurrent(name);
       input.value = '';
       renderAll();
-      showToast(`💾 Đã lưu theme "${name}"`);
+      showToast(`Đã lưu theme "${name}"`);
     });
+
+    // Presets: Create blank theme
+    const blankBtn = $('btn-create-blank-preset');
+    if (blankBtn) {
+      blankBtn.addEventListener('click', async () => {
+        const input = $('input-new-preset-name');
+        const name = input ? input.value.trim() : '';
+        state = await AWT.storage.createBlankPreset(name);
+        if (input) input.value = '';
+        currentPreviewMediaKey = '';
+        renderAll();
+        const active = AWT.storage.getActivePreset(state);
+        // Switch back to Theme tab so user can immediately drop wallpaper & customize
+        const themeTabBtn = document.querySelector('.tab-btn[data-tab="theme"]');
+        if (themeTabBtn) themeTabBtn.click();
+        showToast(`Đã tạo "${active ? active.name : 'Theme trống'}"`);
+      });
+    }
 
     // Presets: Export all
     $('btn-export-all').addEventListener('click', async () => {
@@ -990,6 +1066,16 @@
       renderCurrentSiteCard();
       showToast(e.target.checked ? 'Đã bật mặc định cho mọi trang web' : 'Chỉ bật cho trang AI & trang tùy chỉnh');
     });
+
+    // Sites: Global smooth / performance mode toggle
+    const globalPerfToggle = $('toggle-global-perf-mode');
+    if (globalPerfToggle) {
+      globalPerfToggle.addEventListener('change', async (e) => {
+        state = await AWT.storage.setGlobalPerfMode(e.target.checked);
+        renderAll();
+        showToast(e.target.checked ? 'Đã bật chế độ mượt cho tất cả trang' : 'Đã tắt chế độ mượt (Full công suất)');
+      });
+    }
 
     // Sites: Add custom domain
     $('btn-add-custom-host').addEventListener('click', async () => {

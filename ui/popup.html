@@ -38,6 +38,7 @@
     <div id="current-site-preset-row" class="input-row hidden">
       <span class="hint" style="white-space: nowrap;">Theme:</span>
       <select id="select-current-site-preset" class="select" style="padding: 5px 8px; font-size: 12px;"></select>
+      <button id="btn-current-site-perf" class="perf-chip" type="button" title="Bật/tắt chế độ mượt (giảm GPU/CPU) cho trang này">Mượt</button>
     </div>
   </section>
 
@@ -223,12 +224,13 @@
     <section id="panel-presets" class="tab-panel">
       <div class="section-card">
         <div class="section-header">
-          <span class="section-title">Lưu theme mới</span>
+          <span class="section-title">Tạo / Lưu theme</span>
         </div>
         <div class="input-row">
           <input id="input-new-preset-name" class="input" type="text" placeholder="Tên theme..." />
-          <button id="btn-save-new-preset" class="btn btn-primary btn-sm">Lưu</button>
+          <button id="btn-save-new-preset" class="btn btn-primary btn-sm">Lưu hiện tại</button>
         </div>
+        <button id="btn-create-blank-preset" class="btn btn-sm">+ Tạo theme trống</button>
       </div>
 
       <div class="section-card">
@@ -262,6 +264,16 @@
           <span class="toggle-title">Bật cho mọi trang web khác</span>
           <label class="switch">
             <input id="toggle-default-other-sites" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <span class="toggle-title">Chế độ mượt cho tất cả trang</span>
+            <span class="hint">Giảm GPU/CPU (tắt mờ nền kính, vẫn giữ wallpaper)</span>
+          </div>
+          <label class="switch">
+            <input id="toggle-global-perf-mode" type="checkbox" />
             <span class="switch-track"></span>
           </label>
         </div>

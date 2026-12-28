@@ -55,6 +55,7 @@
     return {
       version: 1,
       globalEnabled: typeof raw.globalEnabled === 'boolean' ? raw.globalEnabled : true,
+      globalPerfMode: Boolean(raw.globalPerfMode),
       defaultEnableOtherSites: Boolean(raw.defaultEnableOtherSites),
       activePresetId: activeExists ? raw.activePresetId : presets[0].id,
       sites: mergedSites,
@@ -105,7 +106,7 @@
       const host = AWT.normalizeHost(hostname);
       const siteType = AWT.detectSiteType(host);
       if (!state.globalEnabled || !host) {
-        return { enabled: false, siteType, host, preset: null, siteEntry: null };
+        return { enabled: false, perfMode: false, siteType, host, preset: null, siteEntry: null };
       }
 
       // Direct host match or subdomain match against saved site rules
@@ -120,13 +121,45 @@
       }
 
       const enabled = siteEntry ? Boolean(siteEntry.enabled) : Boolean(state.defaultEnableOtherSites);
+      const perfMode =
+        siteEntry && typeof siteEntry.perfMode === 'boolean'
+          ? siteEntry.perfMode
+          : Boolean(state.globalPerfMode);
       let preset = this.getActivePreset(state);
       if (siteEntry && siteEntry.presetId) {
         const specific = state.presets.find((p) => p.id === siteEntry.presetId);
         if (specific) preset = specific;
       }
 
-      return { enabled, siteType, host, preset, siteEntry };
+      return { enabled, perfMode, siteType, host, preset, siteEntry };
+    },
+
+    async setGlobalPerfMode(enabled) {
+      const state = await this.loadState();
+      const val = Boolean(enabled);
+      state.globalPerfMode = val;
+      // Reset per-site overrides so toggling global applies cleanly to all apps
+      for (const entry of Object.values(state.sites)) {
+        entry.perfMode = null;
+      }
+      return this.saveState(state);
+    },
+
+    async setSitePerfMode(hostname, perfMode, label = '') {
+      const state = await this.loadState();
+      const host = AWT.normalizeHost(hostname);
+      if (!host) return state;
+      const existing = state.sites[host] || {};
+      const siteType = AWT.detectSiteType(host);
+      state.sites[host] = {
+        ...existing,
+        enabled: typeof existing.enabled === 'boolean' ? existing.enabled : Boolean(state.defaultEnableOtherSites || siteType !== 'generic'),
+        presetId: existing.presetId || null,
+        perfMode: typeof perfMode === 'boolean' ? perfMode : null,
+        isPopularAI: existing.isPopularAI || siteType !== 'generic',
+        label: existing.label || label || host
+      };
+      return this.saveState(state);
     },
 
     async setSiteEnabled(hostname, enabled, label = '') {
@@ -192,6 +225,51 @@
       // If current preset references a local media blob, keep referencing the same mediaId (shared cleanly)
       state.presets.unshift(mergePresetDefaults(copy));
       state.activePresetId = copy.id;
+      return this.saveState(state);
+    },
+
+    async createBlankPreset(name = '') {
+      const state = await this.loadState();
+      const baseName = name.trim() || 'Theme trống';
+      let finalName = baseName;
+      let counter = 2;
+      while (state.presets.some((p) => p.name.toLowerCase() === finalName.toLowerCase())) {
+        finalName = `${baseName} ${counter++}`;
+      }
+
+      const blank = mergePresetDefaults({
+        id: 'preset-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: finalName,
+        description: '',
+        builtin: false,
+        themeMode: 'auto',
+        liveVideoSync: false,
+        wallpaper: {
+          type: 'gradient',
+          mediaId: null,
+          mediaKind: null,
+          fileName: null,
+          url: '',
+          gradientStops: ['#111827', '#1e293b', '#0f172a', '#1e293b']
+        },
+        extractedPalette: ['#64748b', '#94a3b8', '#334155', '#1e293b'],
+        colors: {
+          baseTone: 'dark',
+          accent: '#64748b',
+          accentSecondary: '#94a3b8',
+          surfaceTint: '#111318',
+          borderTint: '#94a3b8',
+          textPrimary: '#f8fafc',
+          textSecondary: '#cbd5e1',
+          userBubbleTint: '#1e2430'
+        },
+        visual: { ...AWT.DEFAULT_VISUAL },
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      });
+
+      state.presets.unshift(blank);
+      state.activePresetId = blank.id;
       return this.saveState(state);
     },
 

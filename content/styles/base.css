@@ -171,6 +171,42 @@ html.awt-active[data-awt-active="true"][data-awt-site] [role="listbox"] {
   border-color: var(--awt-border) !important;
 }
 
+/* ==========================================================================
+   Smooth / Performance Mode (per-site or global opt-in)
+   Keeps live video/image wallpaper ON while eliminating heavy per-frame
+   GPU backdrop-filter blurs and large shadows for buttery-smooth scrolling.
+   ========================================================================== */
+
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="sidebar"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="header"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="composer"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="user-bubble"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="assistant-card"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [role="dialog"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [role="menu"],
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [role="listbox"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="sidebar"] {
+  background-color: var(--awt-sidebar-perf) !important;
+}
+
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="composer"] {
+  background-color: var(--awt-composer-perf) !important;
+}
+
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="assistant-card"] {
+  background-color: var(--awt-surface-perf) !important;
+}
+
+html.awt-active.awt-perf-mode[data-awt-active="true"][data-awt-site] [data-awt-role="user-bubble"] {
+  background-color: var(--awt-user-bubble-perf) !important;
+}
+
 /* Smooth scrollbars */
 html.awt-active * {
   scrollbar-color: var(--awt-border-strong) transparent;

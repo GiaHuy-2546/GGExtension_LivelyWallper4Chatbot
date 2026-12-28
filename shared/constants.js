@@ -268,6 +268,7 @@
         sites[alias] = {
           enabled: site.defaultEnabled,
           presetId: null, // null = follow active global preset; or specific presetId per site
+          perfMode: null, // null = follow globalPerfMode (default false = full power); true/false = per-site override
           isPopularAI: true,
           label: site.name
         };
@@ -280,6 +281,7 @@
     return {
       version: 1,
       globalEnabled: true,
+      globalPerfMode: false, // Default false = full visual quality; true = smooth/low-CPU-GPU mode
       defaultEnableOtherSites: false,
       activePresetId: AWT.BUILTIN_PRESETS[0].id,
       sites: AWT.buildDefaultSitesMap(),

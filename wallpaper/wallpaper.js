@@ -10,6 +10,7 @@
   const dimEl = document.getElementById('awt-dim');
 
   let currentPreset = null;
+  let currentPerfMode = false;
   let currentObjectUrl = null;
   let currentMediaSignature = '';
   let parentHidden = false;
@@ -42,9 +43,17 @@
     auroraEl.style.setProperty('--g1', stops[1] || '#1f1647');
     auroraEl.style.setProperty('--g2', stops[2] || '#0e2c4a');
     auroraEl.style.setProperty('--g3', stops[3] || '#2b133d');
-    auroraEl.classList.toggle('is-animated', v.animatedGradientFallback !== false);
+    auroraEl.classList.toggle('is-animated', !currentPerfMode && v.animatedGradientFallback !== false);
 
-    const filterCss = `brightness(${v.videoBrightness}) saturate(${v.videoSaturation}) contrast(${v.videoContrast})`;
+    // In Smooth/Performance mode, skip full-frame GPU CSS filter shader when near default
+    const isNearDefaultFilter =
+      Math.abs(v.videoBrightness - 1) < 0.05 &&
+      Math.abs(v.videoSaturation - 1) < 0.12 &&
+      Math.abs(v.videoContrast - 1) < 0.05;
+    const filterCss =
+      currentPerfMode && isNearDefaultFilter
+        ? 'none'
+        : `brightness(${v.videoBrightness}) saturate(${v.videoSaturation}) contrast(${v.videoContrast})`;
     videoEl.style.filter = filterCss;
     imageEl.style.filter = filterCss;
 
@@ -85,7 +94,7 @@
 
   function syncLiveColorSampling() {
     stopLiveSync();
-    if (!currentPreset) return;
+    if (!currentPreset || currentPerfMode) return;
     if (currentPreset.themeMode !== 'auto' || !currentPreset.liveVideoSync) return;
 
     const sampleNow = () => {
@@ -184,9 +193,10 @@
     syncLiveColorSampling();
   }
 
-  function applyPreset(preset) {
+  function applyPreset(preset, perfMode = false) {
     if (!preset) return;
     currentPreset = preset;
+    currentPerfMode = Boolean(perfMode);
     applyWallpaperMedia(preset);
   }
 
@@ -195,7 +205,7 @@
     const data = event.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'AWT_APPLY_PRESET' && data.preset) {
-      applyPreset(data.preset);
+      applyPreset(data.preset, Boolean(data.perfMode));
     } else if (data.type === 'AWT_VISIBILITY') {
       parentHidden = Boolean(data.hidden);
       syncPlaybackState();

@@ -21,7 +21,7 @@
   let rootObserver = null;
   let bodyObserver = null;
   let isMutatingRoot = false;
-  let enhanceScheduled = false;
+  let enhanceTimer = null;
   let settleTimer1 = null;
   let settleTimer2 = null;
   let scrollThrottle = null;
@@ -66,11 +66,14 @@
 
         '--awt-surface-rgb': `${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}`,
         '--awt-surface': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${surfAlpha.toFixed(2)})`,
+        '--awt-surface-perf': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${Math.min(0.92, surfAlpha + 0.14).toFixed(2)})`,
         '--awt-surface-strong': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${strongAlpha.toFixed(2)})`,
         '--awt-surface-soft': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${softAlpha.toFixed(2)})`,
         '--awt-header-bg': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${headerAlpha.toFixed(2)})`,
         '--awt-sidebar': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${sideAlpha.toFixed(2)})`,
+        '--awt-sidebar-perf': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${Math.min(0.94, sideAlpha + 0.10).toFixed(2)})`,
         '--awt-composer': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${Math.min(0.9, surfAlpha + 0.12).toFixed(2)})`,
+        '--awt-composer-perf': `rgba(${surfRgb.r}, ${surfRgb.g}, ${surfRgb.b}, ${Math.min(0.94, surfAlpha + 0.20).toFixed(2)})`,
         '--awt-code-bg': isLight
           ? `rgba(${Math.max(0, surfRgb.r - 12)}, ${Math.max(0, surfRgb.g - 12)}, ${Math.max(0, surfRgb.b - 10)}, 0.88)`
           : `rgba(${Math.max(0, surfRgb.r - 8)}, ${Math.max(0, surfRgb.g - 8)}, ${Math.max(0, surfRgb.b - 6)}, 0.84)`,
@@ -82,6 +85,7 @@
         '--awt-text-primary': c.textPrimary,
         '--awt-text-secondary': c.textSecondary,
         '--awt-user-bubble': `rgba(${bubbleRgb.r}, ${bubbleRgb.g}, ${bubbleRgb.b}, ${Math.min(0.88, surfAlpha + 0.14).toFixed(2)})`,
+        '--awt-user-bubble-perf': `rgba(${bubbleRgb.r}, ${bubbleRgb.g}, ${bubbleRgb.b}, ${Math.min(0.92, surfAlpha + 0.22).toFixed(2)})`,
         '--awt-blur': `${Math.max(0, Math.min(40, v.glassBlur))}px`
       };
 
@@ -140,7 +144,7 @@
       existing.addEventListener('load', () => {
         iframeReady = true;
         if (currentResolution && currentResolution.enabled && currentResolution.preset) {
-          postToIframe({ type: 'AWT_APPLY_PRESET', preset: currentResolution.preset });
+          postToIframe({ type: 'AWT_APPLY_PRESET', preset: currentResolution.preset, perfMode: Boolean(currentResolution.perfMode) });
           postToIframe({ type: 'AWT_VISIBILITY', hidden: document.hidden });
         }
       });
@@ -148,7 +152,7 @@
     }
     iframeEl = existing;
     if (iframeReady) {
-      postToIframe({ type: 'AWT_APPLY_PRESET', preset });
+      postToIframe({ type: 'AWT_APPLY_PRESET', preset, perfMode: Boolean(currentResolution && currentResolution.perfMode) });
     }
   }
 
@@ -684,6 +688,8 @@
         return r.height >= 28 && r.width >= 120;
       });
       if (turnChildren.length >= 2) {
+        // Only treat a sibling as another conversation turn if it is a genuine turn wrapper or contains a user/author message.
+        // NEVER treat code-card, table, ul, p, or h3 inside a single response as separate turns!
         const hasOtherTurn = turnChildren.some(
           (ch) =>
             ch !== cur &&
@@ -692,8 +698,8 @@
               ch.tagName === 'ARTICLE' ||
               ch.tagName === 'USER-QUERY' ||
               ch.tagName === 'MODEL-RESPONSE' ||
-              ch.hasAttribute('data-awt-role') ||
-              ch.querySelector('[data-awt-role="user-bubble"], [data-awt-role="assistant-card"], [data-message-author-role], user-query, model-response'))
+              ch.getAttribute('data-awt-role') === 'user-bubble' ||
+              ch.querySelector('[data-awt-role="user-bubble"], [data-message-author-role], user-query, model-response'))
         );
         if (hasOtherTurn) break;
       }
@@ -787,15 +793,38 @@
       rawSeeds.add(el);
     }
 
+    const LEAF_TAGS = new Set(['P', 'UL', 'OL', 'TABLE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE']);
+
+    // Refresh inner opaque clearing on existing visible assistant-cards (catches streamed Canvas/document cards)
+    document.querySelectorAll('[data-awt-role="assistant-card"]').forEach((existingCard) => {
+      const er = existingCard.getBoundingClientRect();
+      if (er.bottom > 0 && er.top < vh) {
+        clearInnerOpaque(existingCard, { minWidth: 160, minHeight: 36, preserveCode: true });
+      }
+    });
+
     const cardSet = new Set();
     for (const seed of rawSeeds) {
       if (seed.closest('[data-awt-role="assistant-card"]')) continue;
       let start = seed;
-      const sr = seed.getBoundingClientRect();
+
+      // If seed is a leaf element (p, ul, table, pre), lift it to its enclosing markdown/message block first
+      if (LEAF_TAGS.has(start.tagName)) {
+        const enclosing = start.closest(
+          '.markdown, .prose, [data-message-author-role="assistant"], .agent-turn, model-response, .response-container, .font-claude-response, .font-claude-message'
+        );
+        if (enclosing && (!composer || !enclosing.contains(composer)) && !enclosing.querySelector('[data-awt-role="user-bubble"]')) {
+          start = enclosing;
+        } else if (start.parentElement && start.parentElement.tagName !== 'MAIN' && start.parentElement !== document.body) {
+          start = start.parentElement;
+        }
+      }
+
+      const sr = start.getBoundingClientRect();
       if (sr.width > maxCardWidth) {
         const centered =
-          seed.querySelector('[class*="max-w-(--thread-content-max-width)"], [class*="max-w-"][class*="mx-auto"], .group\\/turn-messages, .agent-turn, .response-container, .markdown, .prose') ||
-          Array.from(seed.querySelectorAll('div')).find((d) => {
+          start.querySelector('[class*="max-w-(--thread-content-max-width)"], [class*="max-w-"][class*="mx-auto"], .group\\/turn-messages, .agent-turn, .response-container, .markdown, .prose') ||
+          Array.from(start.querySelectorAll('div')).find((d) => {
             const dr = d.getBoundingClientRect();
             return dr.width >= 280 && dr.width <= maxCardWidth && dr.height >= 28;
           });
@@ -804,6 +833,8 @@
 
       const card = climbToResponseCard(start, paneW, composer);
       if (!card || card === document.body || card.tagName === 'MAIN') continue;
+      // Never tag a bare leaf element (p/ul/table) directly as a standalone card
+      if (LEAF_TAGS.has(card.tagName)) continue;
       if (card.getAttribute('data-awt-role') === 'assistant-card') continue;
       if (card.hasAttribute('data-awt-role')) continue;
       if (card.closest('[data-awt-role="assistant-card"]')) continue;
@@ -917,7 +948,7 @@
   }
 
   function runSiteEnhancer() {
-    enhanceScheduled = false;
+    enhanceTimer = null;
     if (!currentResolution || !currentResolution.enabled) return;
     const siteType = currentResolution.siteType;
     if (ENHANCED_SITES.has(siteType)) {
@@ -926,25 +957,29 @@
   }
 
   function scheduleEnhance(withSettle = false) {
-    if (!enhanceScheduled) {
-      enhanceScheduled = true;
-      requestAnimationFrame(runSiteEnhancer);
+    const isPerf = Boolean(currentResolution && currentResolution.perfMode);
+    const delay = isPerf ? 380 : 120;
+    if (!enhanceTimer) {
+      enhanceTimer = setTimeout(() => {
+        requestAnimationFrame(runSiteEnhancer);
+      }, delay);
     }
     if (withSettle) {
       clearTimeout(settleTimer1);
       clearTimeout(settleTimer2);
-      settleTimer1 = setTimeout(runSiteEnhancer, 220);
-      settleTimer2 = setTimeout(runSiteEnhancer, 750);
+      settleTimer1 = setTimeout(runSiteEnhancer, isPerf ? 500 : 280);
+      settleTimer2 = setTimeout(runSiteEnhancer, isPerf ? 1100 : 800);
     }
   }
 
   function onScrollCapture() {
     if (!currentResolution || !currentResolution.enabled) return;
     if (scrollThrottle) return;
+    const waitMs = currentResolution.perfMode ? 320 : 180;
     scrollThrottle = setTimeout(() => {
       scrollThrottle = null;
       scheduleEnhance(false);
-    }, 180);
+    }, waitMs);
   }
 
   function onResizeOrNav() {
@@ -964,8 +999,13 @@
         }
 
         const expectedSiteClass = `awt-site-${currentResolution.siteType || 'generic'}`;
-        if (!root.classList.contains('awt-active') || !root.classList.contains(expectedSiteClass)) {
-          setSiteClasses(true, currentResolution.siteType);
+        const expectedPerf = Boolean(currentResolution.perfMode);
+        if (
+          !root.classList.contains('awt-active') ||
+          !root.classList.contains(expectedSiteClass) ||
+          root.classList.contains('awt-perf-mode') !== expectedPerf
+        ) {
+          setSiteClasses(true, currentResolution.siteType, expectedPerf);
         }
         if (!root.style.getPropertyValue('--awt-surface') && lastAppliedColors) {
           applyColorVariables(lastAppliedColors, lastAppliedVisual);
@@ -997,6 +1037,8 @@
   }
 
   function stopObservers() {
+    clearTimeout(enhanceTimer);
+    enhanceTimer = null;
     clearTimeout(settleTimer1);
     clearTimeout(settleTimer2);
     clearTimeout(scrollThrottle);
@@ -1014,7 +1056,7 @@
     window.removeEventListener('popstate', onResizeOrNav);
   }
 
-  function setSiteClasses(active, siteType) {
+  function setSiteClasses(active, siteType, perfMode = false) {
     const root = document.documentElement;
     if (!root) return;
     isMutatingRoot = true;
@@ -1026,12 +1068,16 @@
         const site = siteType || 'generic';
         root.classList.add('awt-active');
         root.classList.add(`awt-site-${site}`);
+        root.classList.toggle('awt-perf-mode', Boolean(perfMode));
         root.setAttribute('data-awt-active', 'true');
         root.setAttribute('data-awt-site', site);
+        if (perfMode) root.setAttribute('data-awt-perf', 'true');
+        else root.removeAttribute('data-awt-perf');
       } else {
-        root.classList.remove('awt-active', 'awt-tone-dark', 'awt-tone-light');
+        root.classList.remove('awt-active', 'awt-tone-dark', 'awt-tone-light', 'awt-perf-mode');
         root.removeAttribute('data-awt-active');
         root.removeAttribute('data-awt-site');
+        root.removeAttribute('data-awt-perf');
       }
     } finally {
       isMutatingRoot = false;
@@ -1042,14 +1088,14 @@
     currentResolution = resolution;
     if (!resolution || !resolution.enabled || !resolution.preset) {
       stopObservers();
-      setSiteClasses(false, null);
+      setSiteClasses(false, null, false);
       clearColorVariables();
       clearDomTags();
       removeIframe();
       return;
     }
 
-    setSiteClasses(true, resolution.siteType);
+    setSiteClasses(true, resolution.siteType, Boolean(resolution.perfMode));
     applyColorVariables(resolution.preset.colors, resolution.preset.visual);
     ensureIframe(resolution.preset);
     startObservers();
@@ -1073,11 +1119,11 @@
     if (data.type === 'AWT_WALLPAPER_READY') {
       iframeReady = true;
       if (currentResolution && currentResolution.enabled && currentResolution.preset) {
-        postToIframe({ type: 'AWT_APPLY_PRESET', preset: currentResolution.preset });
+        postToIframe({ type: 'AWT_APPLY_PRESET', preset: currentResolution.preset, perfMode: Boolean(currentResolution.perfMode) });
         postToIframe({ type: 'AWT_VISIBILITY', hidden: document.hidden });
       }
     } else if (data.type === 'AWT_LIVE_COLORS' && data.colors) {
-      if (currentResolution && currentResolution.enabled && currentResolution.preset) {
+      if (currentResolution && currentResolution.enabled && currentResolution.preset && !currentResolution.perfMode) {
         applyColorVariables(data.colors, currentResolution.preset.visual);
       }
     }
